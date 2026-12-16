@@ -3,23 +3,23 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: miflury <miflury@student.42lausanne.ch>    +#+  +:+       +#+         #
+#    By: mflury <mflury@student.42lausanne.ch>      +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/02/17 05:10:37 by mflury            #+#    #+#              #
-#    Updated: 2026/12/02 17:11:24 by miflury          ###   ########.fr        #
+#    Updated: 2026/12/10 10:35:33 by ethrober         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
 
 NAME	=	cub3D
 
-OBJS	=	$(SRCS:%.c=%.o)
+OBJS	=	$(SRCS:srcs/%.c=objs/%.o)
 
 CC		=	gcc
 
 RM      =	rm -f
 
-CFLAGS	=	-Wall -Wextra -Werror -g
+CFLAGS	=	-Wall -Wextra -Werror -g -std=gnu17
 
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Linux)
@@ -30,14 +30,34 @@ else
 	MLX_DIR = minilibx/macOS
 endif
 
-SRCS	=	#srcs/main.c \
-			
+SRCS	=	srcs/main.c \
+			srcs/error.c \
+			srcs/parsing/parsing.c \
+			srcs/parsing/parsing_textures.c \
+			srcs/parsing/parsing_textures_utils.c \
+			srcs/parsing/parsing_textures_utils2.c \
+			srcs/parsing/parsing_map.c \
+			srcs/parsing/parsing_map_utils.c \
+			srcs/parsing/parsing_map_utils2.c \
+			srcs/parsing/parsing_map_utils3.c \
+			srcs/render/create_trgb.c \
+			srcs/render/mlx_put_pixel_to_image.c \
+			srcs/render/mlx_get_pixel_from_image.c \
+			srcs/render/frame_maker.c \
+			srcs/render/casting.c \
+			srcs/render/pov_side.c \
+			srcs/render/textures.c \
+			srcs/render/init_mlx.c \
+			srcs/render/moves.c \
+			srcs/render/key_listener.c \
+			srcs/render/free_all.c
 
 all: $(NAME)
 
-%.o:%.c
+objs/%.o:	srcs/%.c
+			@mkdir -p $(dir $@)
 			@echo Creating objets files $<
-			${CC} ${CFLAGS} -Ilibft -Ignl -I${MLX_DIR} -c $? -o $@
+			${CC} ${CFLAGS} -Ilibft -Ignl -I${MLX_DIR} -c $< -o $@
 
 ${NAME}:	${OBJS}
 			@make -C libft
@@ -47,7 +67,7 @@ ${NAME}:	${OBJS}
 
 clean:
 			@echo Deleting objets files
-			${RM} $(OBJS)
+			${RM} -r objs
 			@make -C libft clean
 			@make -C gnl clean
 			@make -C ${MLX_DIR} clean
