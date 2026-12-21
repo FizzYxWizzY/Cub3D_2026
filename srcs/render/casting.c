@@ -3,102 +3,102 @@
 /*                                                        :::      ::::::::   */
 /*   casting.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mflury <mflury@student.42lausanne.ch>      +#+  +:+       +#+        */
+/*   By: miflury <miflury@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/10/22 02:32:03 by mflury            #+#    #+#             */
-/*   Updated: 2026/12/10 08:53:52 by ethrober         ###   ########.fr       */
+/*   Updated: 2026/12/21 17:31:09 by miflury          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../cub3d.h"
 
-void	init_casting_base(t_casting *casting, t_file *file, t_structptr *s)
+void	init_casting_base(t_casting *ray, t_file *file, t_structptr *ctx)
 {
-	casting->posx = 0.5 + get_start_y(file->map, file);
-	casting->posy = 0.5 + get_start_x(file->map, file);
-	casting->dirx = -1;
-	casting->diry = 0;
-	casting->planex = 0;
-	casting->planey = 0.666;
-	ft_bzero(casting->keys, sizeof(casting->keys));
-	pov_side(file->map[(int)casting->posx][(int)casting->posy], s);
+	ray->posx = 0.5 + get_start_y(file->map, file);
+	ray->posy = 0.5 + get_start_x(file->map, file);
+	ray->dirx = -1;
+	ray->diry = 0;
+	ray->planex = 0;
+	ray->planey = 0.666;
+	ft_bzero(ray->keys, sizeof(ray->keys));
+	pov_side(file->map[(int)ray->posx][(int)ray->posy], ctx);
 }
 
-void	init_casting_loop_part_one(t_casting *casting)
+void	init_casting_loop_part_one(t_casting *ray)
 {
-	casting->camerax = 2 * casting->x / (double)SCREENWIDTH - 1;
-	casting->raydirx = casting->dirx + casting->planex * casting->camerax;
-	casting->raydiry = casting->diry + casting->planey * casting->camerax;
-	casting->mapx = (int)casting->posx;
-	casting->mapy = (int)casting->posy;
-	if (casting->raydirx == 0)
-		casting->deltadistx = 1e30;
+	ray->camerax = 2 * ray->x / (double)SCREENWIDTH - 1;
+	ray->raydirx = ray->dirx + ray->planex * ray->camerax;
+	ray->raydiry = ray->diry + ray->planey * ray->camerax;
+	ray->mapx = (int)ray->posx;
+	ray->mapy = (int)ray->posy;
+	if (ray->raydirx == 0)
+		ray->deltadistx = 1e30;
 	else
-		casting->deltadistx = fabs(1 / casting->raydirx);
-	if (casting->raydiry == 0)
-		casting->deltadisty = 1e30;
+		ray->deltadistx = fabs(1 / ray->raydirx);
+	if (ray->raydiry == 0)
+		ray->deltadisty = 1e30;
 	else
-		casting->deltadisty = fabs(1 / casting->raydiry);
+		ray->deltadisty = fabs(1 / ray->raydiry);
 }
 
-void	init_casting_loop(t_casting *c)
+void	init_casting_loop(t_casting *ray)
 {
-	init_casting_loop_part_one(c);
-	c->hit = 0;
-	if (c->raydirx < 0)
+	init_casting_loop_part_one(ray);
+	ray->hit = 0;
+	if (ray->raydirx < 0)
 	{
-		c->stepx = -1;
-		c->sidedistx = (c->posx - c->mapx) * c->deltadistx;
+		ray->stepx = -1;
+		ray->sidedistx = (ray->posx - ray->mapx) * ray->deltadistx;
 	}
 	else
 	{
-		c->stepx = 1;
-		c->sidedistx = (c->mapx + 1.0 - c->posx) * c->deltadistx;
+		ray->stepx = 1;
+		ray->sidedistx = (ray->mapx + 1.0 - ray->posx) * ray->deltadistx;
 	}
-	if (c->raydiry < 0)
+	if (ray->raydiry < 0)
 	{
-		c->stepy = -1;
-		c->sidedisty = (c->posy - c->mapy) * c->deltadisty;
+		ray->stepy = -1;
+		ray->sidedisty = (ray->posy - ray->mapy) * ray->deltadisty;
 	}
 	else
 	{
-		c->stepy = 1;
-		c->sidedisty = (c->mapy + 1.0 - c->posy) * c->deltadisty;
+		ray->stepy = 1;
+		ray->sidedisty = (ray->mapy + 1.0 - ray->posy) * ray->deltadisty;
 	}
 }
 
-void	dda(t_casting *r, char **worldMap)
+void	dda(t_casting *ray, char **worldMap)
 {
-	while (r->hit == 0)
+	while (ray->hit == 0)
 	{
-		if (r->sidedistx < r->sidedisty)
+		if (ray->sidedistx < ray->sidedisty)
 		{
-			r->sidedistx += r->deltadistx;
-			r->mapx += r->stepx;
-			r->side = 0;
+			ray->sidedistx += ray->deltadistx;
+			ray->mapx += ray->stepx;
+			ray->side = 0;
 		}
 		else
 		{
-			r->sidedisty += r->deltadisty;
-			r->mapy += r->stepy;
-			r->side = 1;
+			ray->sidedisty += ray->deltadisty;
+			ray->mapy += ray->stepy;
+			ray->side = 1;
 		}
-		if (worldMap[r->mapx][r->mapy] == '1')
-			r->hit = 1;
+		if (worldMap[ray->mapx][ray->mapy] == '1')
+			ray->hit = 1;
 	}
 }
 
-void	calc_dist(t_casting *r)
+void	calc_dist(t_casting *ray)
 {
-	if (r->side == 0)
-		r->perpwalldist = (r->sidedistx - r->deltadistx);
+	if (ray->side == 0)
+		ray->perpwalldist = (ray->sidedistx - ray->deltadistx);
 	else
-		r->perpwalldist = (r->sidedisty - r->deltadisty);
-	r->lineheight = (int)(SCREENHEIGHT / r->perpwalldist);
-	r->drawstart = -r->lineheight / 2 + SCREENHEIGHT / 2;
-	if (r->drawstart < 0)
-		r->drawstart = 0;
-	r->drawend = r->lineheight / 2 + SCREENHEIGHT / 2;
-	if (r->drawend >= SCREENHEIGHT)
-		r->drawend = SCREENHEIGHT;
+		ray->perpwalldist = (ray->sidedisty - ray->deltadisty);
+	ray->lineheight = (int)(SCREENHEIGHT / ray->perpwalldist);
+	ray->drawstart = -ray->lineheight / 2 + SCREENHEIGHT / 2;
+	if (ray->drawstart < 0)
+		ray->drawstart = 0;
+	ray->drawend = ray->lineheight / 2 + SCREENHEIGHT / 2;
+	if (ray->drawend >= SCREENHEIGHT)
+		ray->drawend = SCREENHEIGHT;
 }

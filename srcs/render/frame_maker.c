@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   frame_maker.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mflury <mflury@student.42lausanne.ch>      +#+  +:+       +#+        */
+/*   By: miflury <miflury@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/10/22 02:30:00 by mflury            #+#    #+#             */
-/*   Updated: 2026/12/10 09:38:04 by ethrober         ###   ########.fr       */
+/*   Updated: 2026/12/21 17:38:07 by miflury          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,30 +33,30 @@ void	draw_background(t_mlx *mlx, int ceiling, int floor)
 	}
 }
 
-int	frame_maker(t_structptr *s)
+int	frame_maker(t_structptr *ctx)
 {
-	update_moves(s);
-	mlx_destroy_image(s->mlx->mlx, s->mlx->img);
-	s->mlx->img = mlx_new_image(s->mlx->mlx, SCREENWIDTH, SCREENHEIGHT);
-	s->mlx->addr = mlx_get_data_addr(s->mlx->img,
-			&s->mlx->bits_per_pixel, &s->mlx->line_length, &s->mlx->endian);
-	draw_background(s->mlx, s->file->textures.trgb_ceiling,
-		s->file->textures.trgb_floor);
-	s->r->x = 0;
-	while (s->r->x < SCREENWIDTH)
+	update_moves(ctx);
+	mlx_destroy_image(ctx->mlx->mlx, ctx->mlx->img);
+	ctx->mlx->img = mlx_new_image(ctx->mlx->mlx, SCREENWIDTH, SCREENHEIGHT);
+	ctx->mlx->addr = mlx_get_data_addr(ctx->mlx->img,
+			&ctx->mlx->bits_per_pixel, &ctx->mlx->line_length, &ctx->mlx->endian);
+	draw_background(ctx->mlx, ctx->file->textures.trgb_ceiling,
+		ctx->file->textures.trgb_floor);
+	ctx->ray->x = 0;
+	while (ctx->ray->x < SCREENWIDTH)
 	{
-		init_casting_loop(s->r);
-		dda(s->r, s->file->map);
-		calc_dist(s->r);
-		if (s->r->side == 0)
-			s->r->wallx = s->r->posy + s->r->perpwalldist * s->r->raydiry;
+		init_casting_loop(ctx->ray);
+		dda(ctx->ray, ctx->file->map);
+		calc_dist(ctx->ray);
+		if (ctx->ray->side == 0)
+			ctx->ray->wallx = ctx->ray->posy + ctx->ray->perpwalldist * ctx->ray->raydiry;
 		else
-			s->r->wallx = s->r->posx + s->r->perpwalldist * s->r->raydirx;
-		s->r->wallx -= floor((s->r->wallx));
-		calc_tex(s);
-		s->r->x++;
+			ctx->ray->wallx = ctx->ray->posx + ctx->ray->perpwalldist * ctx->ray->raydirx;
+		ctx->ray->wallx -= floor((ctx->ray->wallx));
+		calc_tex(ctx);
+		ctx->ray->x++;
 	}
-	mlx_clear_window(s->mlx->mlx, s->mlx->mlx_win);
-	mlx_put_image_to_window(s->mlx->mlx, s->mlx->mlx_win, s->mlx->img, 0, 0);
+	mlx_clear_window(ctx->mlx->mlx, ctx->mlx->mlx_win);
+	mlx_put_image_to_window(ctx->mlx->mlx, ctx->mlx->mlx_win, ctx->mlx->img, 0, 0);
 	return (0);
 }

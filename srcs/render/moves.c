@@ -3,32 +3,32 @@
 /*                                                        :::      ::::::::   */
 /*   moves.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mflury <mflury@student.42lausanne.ch>      +#+  +:+       +#+        */
+/*   By: miflury <miflury@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/10/22 02:48:44 by mflury            #+#    #+#             */
-/*   Updated: 2026/12/10 09:36:52 by ethrober         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:05:19 by miflury          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../../cub3d.h"
 
-int	cclose(t_structptr *s)
+int	clean_close(t_structptr *ctx)
 {
-	mlx_clear_window(s->mlx->mlx, s->mlx->mlx_win);
-	mlx_destroy_image(s->mlx->mlx, s->mlx->img);
-	mlx_destroy_image(s->mlx->mlx, s->img[0]->texture);
-	mlx_destroy_image(s->mlx->mlx, s->img[1]->texture);
-	mlx_destroy_image(s->mlx->mlx, s->img[2]->texture);
-	mlx_destroy_image(s->mlx->mlx, s->img[3]->texture);
-	mlx_destroy_window(s->mlx->mlx, s->mlx->mlx_win);
-	mlx_destroy_display(s->mlx->mlx);
-	free_texture_image(s);
-	free(s->mlx->mlx);
-	free_all(s->file);
+	mlx_clear_window(ctx->mlx->mlx, ctx->mlx->mlx_win);
+	mlx_destroy_image(ctx->mlx->mlx, ctx->mlx->img);
+	mlx_destroy_image(ctx->mlx->mlx, ctx->img[0]->texture);
+	mlx_destroy_image(ctx->mlx->mlx, ctx->img[1]->texture);
+	mlx_destroy_image(ctx->mlx->mlx, ctx->img[2]->texture);
+	mlx_destroy_image(ctx->mlx->mlx, ctx->img[3]->texture);
+	mlx_destroy_window(ctx->mlx->mlx, ctx->mlx->mlx_win);
+	mlx_destroy_display(ctx->mlx->mlx);
+	free_texture_image(ctx);
+	free(ctx->mlx->mlx);
+	free_all(ctx->file);
 	exit(0);
 }
 
-static int	can_move(t_structptr *s, double dx, double dy)
+static int	can_move(t_structptr *ctx, double dx, double dy)
 {
 	double	off[4];
 	int		i;
@@ -42,52 +42,52 @@ static int	can_move(t_structptr *s, double dx, double dy)
 	i = 0;
 	while (i < 4)
 	{
-		x = (int)(s->r->posx + dx + off[i]);
-		y = (int)(s->r->posy + dy + off[i]);
-		if (s->file->map[x][y] == '1' || s->file->map[x][y] == ' ')
+		x = (int)(ctx->ray->posx + dx + off[i]);
+		y = (int)(ctx->ray->posy + dy + off[i]);
+		if (ctx->file->map[x][y] == '1' || ctx->file->map[x][y] == ' ')
 			return (0);
 		i++;
 	}
 	return (1);
 }
 
-void	move(t_structptr *s, double dx, double dy)
+void	move(t_structptr *ctx, double dx, double dy)
 {
-	if (can_move(s, dx, dy))
+	if (can_move(ctx, dx, dy))
 	{
-		s->r->posx += dx;
-		s->r->posy += dy;
+		ctx->ray->posx += dx;
+		ctx->ray->posy += dy;
 	}
 }
 
-void	rotate(t_structptr *s, double alpha)
+void	rotate(t_structptr *ctx, double alpha)
 {
 	double	olddirx;
 	double	oldplanex;
 
-	olddirx = s->r->dirx;
-	s->r->dirx = s->r->dirx * cos(alpha) - s->r->diry * sin(alpha);
-	s->r->diry = olddirx * sin(alpha) + s->r->diry * cos(alpha);
-	oldplanex = s->r->planex;
-	s->r->planex = s->r->planex * cos(alpha) - s->r->planey * sin(alpha);
-	s->r->planey = oldplanex * sin(alpha) + s->r->planey * cos(alpha);
+	olddirx = ctx->ray->dirx;
+	ctx->ray->dirx = ctx->ray->dirx * cos(alpha) - ctx->ray->diry * sin(alpha);
+	ctx->ray->diry = olddirx * sin(alpha) + ctx->ray->diry * cos(alpha);
+	oldplanex = ctx->ray->planex;
+	ctx->ray->planex = ctx->ray->planex * cos(alpha) - ctx->ray->planey * sin(alpha);
+	ctx->ray->planey = oldplanex * sin(alpha) + ctx->ray->planey * cos(alpha);
 }
 
-void	update_moves(t_structptr *s)
+void	update_moves(t_structptr *ctx)
 {
-	t_casting	*r;
+	t_casting	*ray;
 
-	r = s->r;
-	if (r->keys[0])
-		move(s, r->dirx * MOVE_SPEED, r->diry * MOVE_SPEED);
-	if (r->keys[1])
-		move(s, -r->dirx * MOVE_SPEED, -r->diry * MOVE_SPEED);
-	if (r->keys[2])
-		move(s, -r->diry * MOVE_SPEED, r->dirx * MOVE_SPEED);
-	if (r->keys[3])
-		move(s, r->diry * MOVE_SPEED, -r->dirx * MOVE_SPEED);
-	if (r->keys[4])
-		rotate(s, ROT_SPEED);
-	if (r->keys[5])
-		rotate(s, -ROT_SPEED);
+	ray = ctx->ray;
+	if (ray->keys[0])
+		move(ctx, ray->dirx * MOVE_SPEED, ray->diry * MOVE_SPEED);
+	if (ray->keys[1])
+		move(ctx, -ray->dirx * MOVE_SPEED, -ray->diry * MOVE_SPEED);
+	if (ray->keys[2])
+		move(ctx, -ray->diry * MOVE_SPEED, ray->dirx * MOVE_SPEED);
+	if (ray->keys[3])
+		move(ctx, ray->diry * MOVE_SPEED, -ray->dirx * MOVE_SPEED);
+	if (ray->keys[4])
+		rotate(ctx, ROT_SPEED);
+	if (ray->keys[5])
+		rotate(ctx, -ROT_SPEED);
 }

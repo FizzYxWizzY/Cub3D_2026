@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: mflury <mflury@student.42lausanne.ch>      +#+  +:+       +#+         #
+#    By: miflury <miflury@student.42lausanne.ch>    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2024/02/17 05:10:37 by mflury            #+#    #+#              #
-#    Updated: 2026/12/10 10:35:33 by ethrober         ###   ########.fr        #
+#    Updated: 2026/12/21 18:11:51 by miflury          ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 

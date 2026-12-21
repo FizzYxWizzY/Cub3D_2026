@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cub3d.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mflury <mflury@student.42lausanne.ch>      +#+  +:+       +#+        */
+/*   By: miflury <miflury@student.42lausanne.ch>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/02 06:21:41 by mflury            #+#    #+#             */
-/*   Updated: 2026/12/10 09:02:32 by ethrober         ###   ########.fr       */
+/*   Updated: 2026/12/21 18:19:35 by miflury          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,8 +85,8 @@ enum e_events
 
 # define SCREENWIDTH 640
 # define SCREENHEIGHT 480
-# define MAPWIDTH 24
-# define MAPHEIGHT 24
+// # define MAPWIDTH 24
+// # define MAPHEIGHT 24
 # define PI 3.14159265359
 # define MOVE_SPEED 0.01
 # define ROT_SPEED 0.01
@@ -172,7 +172,7 @@ typedef struct s_casting
 typedef struct s_structptr
 {
 	t_mlx		*mlx;
-	t_casting	*r;
+	t_casting	*ray;
 	t_file		*file;
 	t_img		*img[5];
 }				t_structptr;
@@ -252,7 +252,7 @@ void	calc_tex(t_structptr *s);
 void	free_texture_image(t_structptr *s);
 
 void	set_texture_to_image(t_structptr *s);
-int		cclose(t_structptr *s);
+int		clean_close(t_structptr *s);
 void	init_mlx(t_mlx *mlx);
 
 #endif
